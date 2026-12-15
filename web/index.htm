@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e2636"><title>Sedgefield Wind</title>
+<script>(function(){try{var r=document.documentElement,t=localStorage.getItem('theme');if(t)r.setAttribute('data-theme',t);r.style.colorScheme=(t||r.getAttribute('data-theme')||'dark');
+var hex=localStorage.getItem(t==='light'?'accent-hex-light':'accent-hex-dark'),rgb=localStorage.getItem(t==='light'?'accent-rgb-light':'accent-rgb-dark'),on=localStorage.getItem(t==='light'?'accent-on-light':'accent-on-dark');
+if(hex){r.style.setProperty('--cy',hex);if(rgb)r.style.setProperty('--cy-rgb',rgb);if(on)r.style.setProperty('--on-cy',on);}
+}catch(e){}})();</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23060a11' stroke='%233ad6ff' stroke-width='2'/%3E%3Cpath d='M16 5l5 13h-10z' fill='%233ad6ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<header class="top">
+  <button class="menu-btn ghost" id="menuBtn" aria-label="menu"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <svg class="logo" style="color:var(--cy)" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="16" r="9" fill="none" stroke="var(--line)"/><path d="M16 4l4.5 12h-9z" fill="currentColor"/><path d="M16 28l-4.5-12h9z" fill="var(--line2)"/></svg>
+  <div class="brand"><b id="siteName">Sedgefield Wind</b><span id="clock">--:--:-- SAST</span></div>
+  <span class="pill" id="pLink"><i></i><span>WR-01</span></span>
+  <span class="pill hide-m" id="pNet"><i></i><span>offline</span></span>
+  <span class="pill hide" id="pConn"><i></i><span>reconnecting…</span></span>
+  <div class="seg" id="unitSeg"><button data-u="kmh">km/h</button><button data-u="kts">kt</button><button data-u="ms">m/s</button></div>
+  <button class="theme-toggle" id="themeBtn" aria-label="toggle light/dark theme" title="Day / night theme">
+    <span class="tt-track"><span class="tt-knob"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg></span><i class="star s1"></i><i class="star s2"></i><i class="star s3"></i></span></button>
+  <div class="kebab"><button class="ghost" id="kebabBtn" aria-label="more" aria-haspopup="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+    <div class="dropdown" id="dropdown" role="menu"></div></div>
+</header>
+<div class="alertbar hide" id="alertBar"></div>
+<div class="alertbar hide" id="fallbackBar" role="status"></div>
+<div class="wrap">
+<nav id="nav">
+  <div class="nav-list">
+  <a href="#live" data-p="live"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 5l3 8h-6z"/></svg>Live</a>
+  <a href="#history" data-p="history"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>History</a>
+  <a href="#forecast" data-p="forecast"><svg viewBox="0 0 24 24"><path d="M7 17a4 4 0 010-8 6 6 0 0111.5 2A3.5 3.5 0 0118 17z"/></svg>Local weather</a>
+  <a href="#site" data-p="site" data-admin><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Site</a>
+  <div class="sep" data-admin></div>
+  <a href="#wiring" data-p="wiring" data-admin><svg viewBox="0 0 24 24"><rect x="3" y="6" width="7" height="12" rx="1"/><rect x="14" y="6" width="7" height="12" rx="1"/><path d="M10 10h4M10 14h4"/></svg>Wiring</a>
+  <a href="#gsm" data-p="gsm" data-admin><svg viewBox="0 0 24 24"><path d="M5 20V10M9.5 20v-6M14 20V7M18.5 20V4"/></svg>GSM setup</a>
+  <a href="#phone" data-p="phone" data-admin><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>Help · phone</a>
+  <a href="#settings" data-p="settings" data-admin><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</a>
+  <a href="#download" data-p="download" data-admin><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Download data</a>
+  <a href="#status" data-p="status" data-admin><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>System status</a>
+  <a href="#tools" data-p="tools" data-admin><svg viewBox="0 0 24 24"><path d="M14 7l3-3 3 3-3 3M17 4L9 12M4 20l5-5 3 3-5 5z"/></svg>Maintenance</a>
+  <a href="#about" data-p="about" data-admin><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</a>
+  </div>
+  <div class="nav-auth">
+    <button type="button" id="navSignIn" class="nav-signin"><svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="10" rx="1.5"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Admin sign in</button>
+    <div id="navSigned" hidden><span>Signed in</span><button type="button" id="navSignOut">Sign out</button></div>
+  </div>
+  <div class="foot" id="navFoot">fw –</div>
+</nav>
+<main>
+<!-- ======================= LIVE ======================= -->
+<section class="page" id="pg-live">
+  <div class="grid g-live">
+    <div class="card">
+      <div class="hd"><h3>Wind direction</h3></div>
+      <div class="compass-wrap" id="compass"></div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card">
+        <div class="hd"><h3>Wind speed</h3><span class="corner" id="liveAge">–</span></div>
+        <div class="kv kv-3">
+          <div><small class="winAvg">20-min avg</small><b id="s10">–</b><em class="uLbl"></em></div>
+          <div><small class="winGust">20-min gust</small><b id="g10">–</b><em class="uLbl"></em></div>
+          <div><small class="winLull">20-min lull</small><b id="l10">–</b><em class="uLbl"></em></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hd"><h3>Flyability</h3><a href="#settings/flyCard" class="small hdlink" data-admin>limits</a></div>
+        <div class="fly sx explain" id="flyBox" tabindex="0" role="button" aria-expanded="false" data-explain="fly"><div class="badge" id="flyBadge">NO DATA</div><div><b id="flyTitle">Waiting for data</b><p id="flyWhy" data-admin></p></div></div>
+        <div id="flyDetail" class="hdetail" hidden></div>
+        <p class="small muted" id="flyAdvice" data-admin style="margin:8px 0 0">Advisory only, based on the 20-minute average, max gust, min lull and vector-mean direction compared to your limits. Tap the verdict for a full breakdown. Always assess conditions on launch yourself.</p>
+      </div>
+      <div class="card">
+        <div class="hd"><h3>Rainfall</h3><span class="corner">mm</span></div>
+        <div class="kv" id="rainKv">
+          <div class="explain" tabindex="0" role="button" aria-expanded="false" data-explain="rain"><small>Rate</small><b id="rRate">–</b><em>mm/h</em></div>
+          <div class="explain" tabindex="0" role="button" aria-expanded="false" data-explain="rain"><small>Last hour</small><b id="rH1">–</b></div>
+          <div class="explain" tabindex="0" role="button" aria-expanded="false" data-explain="rain"><small>Today</small><b id="rToday">–</b></div>
+          <div><small>24 h</small><b id="rH24">–</b></div>
+          <div><small>7 days</small><b id="rD7">–</b></div>
+          <div><small>30 days</small><b id="rD30">–</b></div>
+          <div class="explain" tabindex="0" role="button" aria-expanded="false" data-explain="rain"><small>Tips today</small><b id="rTips">–</b></div>
+        </div>
+        <p class="small muted" id="rainHint" data-admin style="margin:8px 0 0">The bucket only moves these numbers when it tips (0.28 mm each). Between tips they stay still — that is normal.</p>
+        <div id="rainDetail" class="hdetail" hidden></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="hd"><h3>Live wind (last 10 min)</h3><div class="legend"><span><i style="background:var(--cy)"></i>instant</span><span><i style="background:var(--vi)"></i>gust</span></div></div>
+    <div class="chart-box"><canvas class="chart" id="cLive" height="180"></canvas></div></div>
+  <div class="card" id="fvmCard" style="margin-top:14px"><div class="hd"><h3>Forecast vs measured</h3><span class="legend" id="fvmSrc">forecast: none yet</span></div>
+    <div class="kv" id="fvmKv"></div>
+    <div class="legend" id="fvmLegend" style="margin:8px 0 4px"></div>
+    <div class="chart-box"><canvas class="chart" id="cFvm" height="200"></canvas></div>
+    <p class="small muted" id="fvmNote" data-admin>The forecast is downloaded by your phone over mobile data (the hotspot itself has no internet) and kept on this phone and the station.</p></div>
+  <div class="card" id="mapCard" style="margin-top:14px">
+    <div class="hd"><h3>Site map · wind</h3>
+      <div class="row">
+        <div class="seg" id="mapLayer"><button data-l="sat" class="on">Satellite</button><button data-l="osm">Street</button></div>
+        <div class="seg" id="mapZoom"><button id="mapOut" aria-label="zoom out">−</button><button id="mapIn" aria-label="zoom in">+</button></div>
+      </div></div>
+    <div class="sitemap" id="siteMap">
+      <div class="map-tiles" id="mapTiles"></div>
+      <svg class="map-overlay" id="mapSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="map-status" id="mapStat">Waiting for site coordinates…</div>
+    </div>
+    <p class="small muted" id="mapAttr">Offline site plot (N up) always works. Map tiles load over this phone's mobile data when available.</p>
+  </div>
+  <div id="liveDetail" class="hdetail card" hidden style="margin:0 0 14px;padding:14px 16px"></div>
+  <div id="liveDiag" data-admin>
+    <div class="urlbar" id="liveUrls"></div>
+    <div class="statusbar" id="statusBar"></div>
+  </div>
+</section>
+
+<!-- ======================= HISTORY ======================= -->
+<section class="page" id="pg-history">
+  <div class="ph"><div><h2>History</h2><p data-admin>Stored on the station: 1-minute data for 14 days, hourly data for 2 years. Drag across a chart to zoom.</p></div>
+    <div class="row"><div class="seg" id="rangeSeg"><button data-r="1h">1h</button><button data-r="6h">6h</button><button data-r="24h" class="on">24h</button><button data-r="3d">3d</button><button data-r="7d">7d</button><button data-r="14d">14d</button><button data-r="30d">30d</button><button data-r="1y">1y</button></div>
+    <button type="button" id="zoomReset" class="ghost" disabled>Reset zoom</button><a id="csvLink" href="#" data-admin><button class="pri">⬇ CSV</button></a></div></div>
+  <div class="kv" id="histStats" style="margin-bottom:14px"></div>
+  <div class="grid">
+    <div class="card"><div class="hd"><h3>Wind speed</h3><div class="legend" id="hSpdLegend"><span><i style="background:var(--cy)"></i>average</span><span><i style="background:var(--vi)"></i>gust</span><span><i style="background:rgba(58,214,255,.25)"></i>lull–gust band</span><span><i style="background:rgba(54,227,154,.45);height:8px"></i><span id="hSpdBandLbl">flyable 15–35 km/h</span></span></div></div>
+      <div class="chart-box"><canvas class="chart" id="hSpd" height="230"></canvas></div></div>
+    <div class="card"><div class="hd"><h3>Wind direction (true)</h3><span class="legend">Dot Colour = Wind Speed</span></div>
+      <div class="chart-box"><canvas class="chart" id="hDir" height="200"></canvas></div></div>
+    <div class="card"><div class="hd"><h3>Rainfall</h3><div class="legend"><span><i style="background:var(--bl)"></i>per interval</span><span><i style="background:var(--gr)"></i>cumulative</span></div></div>
+      <div class="chart-box"><canvas class="chart" id="hRain" height="180"></canvas></div></div>
+  </div>
+</section>
+
+<!-- ======================= FORECAST ======================= -->
+<section class="page" id="pg-forecast">
+  <div class="ph"><div><h2>Local weather · <span class="siteN">Sedgefield</span></h2><p id="wxSrc">Open-Meteo forecast, fetched by your phone over its mobile data.</p></div><button id="wxRefresh">↻ Refresh</button></div>
+  <div id="wxBody"><div class="note info">Loading forecast…</div></div>
+</section>
+
+<!-- ======================= SITE ======================= -->
+<section class="page" id="pg-site">
+  <div class="ph"><div><h2>Site</h2><p>Where the station stands and how it is oriented.</p></div></div>
+  <div class="grid g2">
+    <div class="card"><div class="hd"><h3>Location</h3></div><div class="kv" id="siteKv"></div>
+      <div class="row" style="margin-top:12px" id="mapLinks"></div>
+      <p class="small muted">Map links need internet. Coordinates default to the Cloud 9 / Sedgeview launch (paraglidingearth.com: −34.0060, 22.7939, 138 m). Landing field −34.0080, 22.7850 (flyornot.app). Change them in Settings.</p></div>
+    <div class="card"><div class="hd"><h3>Orientation</h3></div><div class="compass-wrap" id="siteCompass" style="max-width:320px"></div>
+      <p class="small muted" id="orientTxt"></p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="hd"><h3>Site notes</h3></div>
+    <ul class="small" style="margin:0;padding-left:18px;color:var(--dim)">
+      <li>Cloud 9 (Sedgeview) is a coastal ridge / thermic site north of Sedgefield village. Sources list the wind window as roughly SE–SW (113–247°) and the launch orientation as 245°; confirm with the local club and adjust in Settings.</li>
+      <li>Do not fly past the red beacon about 800 m west of launch; site fees are payable online before flying (paraglidingearth.com notes).</li>
+      <li>Magnetic declination at Sedgefield is about 29° W (WMM2025, Dec 2026). Phone compass bearings must be corrected: true = magnetic − 29.2°.</li>
+    </ul></div>
+</section>
+
+<!-- ======================= WIRING ======================= -->
+<section class="page" id="pg-wiring">
+  <div class="ph"><div><h2>Wiring · WR-01 → ESP8266 NodeMCU</h2><p>3.3 V TTL serial link. Only 4 wires needed (5 with the optional alarm input).</p></div></div>
+  <div class="card">
+  <svg class="diagram" viewBox="0 0 800 515" font-family="ui-monospace,Menlo,Consolas,monospace">
+    <defs><pattern id="pcb" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10L10 0" stroke="#5b2a8a" stroke-width=".6"/></pattern></defs>
+    <!-- WR-01 board -->
+    <rect x="40" y="70" width="400" height="262" rx="10" fill="#3d1766" stroke="#8e5bd6" stroke-width="2"/><rect x="40" y="70" width="400" height="262" rx="10" fill="url(#pcb)" opacity=".35"/>
+    <text x="240" y="160" fill="#e8d9ff" font-size="20" text-anchor="middle" font-weight="700">WR-01 v1.0</text>
+    <text x="240" y="180" fill="#c4a8ef" font-size="11" text-anchor="middle">Argent Data Systems · wind/rain interface</text>
+    <rect x="78" y="70" width="56" height="34" rx="3" fill="#111" stroke="#666"/><text x="106" y="120" fill="#e8d9ff" font-size="11" text-anchor="middle">RAIN</text>
+    <rect x="168" y="70" width="56" height="34" rx="3" fill="#111" stroke="#666"/><text x="196" y="120" fill="#e8d9ff" font-size="11" text-anchor="middle">WIND</text>
+    <path d="M106 70V48M196 70V48" stroke="#9aa" stroke-width="3"/><text x="106" y="42" fill="#7d8ea8" font-size="10" text-anchor="middle">rain gauge</text><text x="196" y="42" fill="#7d8ea8" font-size="10" text-anchor="middle">anemometer+vane</text>
+    <rect x="300" y="200" width="44" height="26" rx="2" fill="#151515"/><text x="322" y="240" fill="#c4a8ef" font-size="9" text-anchor="middle">RS-485 IC</text>
+    <rect x="360" y="200" width="30" height="14" fill="#222" stroke="#999"/><text x="375" y="226" fill="#c4a8ef" font-size="9" text-anchor="middle">TERM</text>
+    <circle cx="70" cy="230" r="4" fill="#d4af37"/><circle cx="82" cy="230" r="4" fill="#d4af37"/><text x="76" y="246" fill="#c4a8ef" font-size="9" text-anchor="middle">RST</text>
+    <!-- terminal block -->
+    <rect x="55" y="296" width="370" height="36" rx="3" fill="#0f6b3a" stroke="#1d9a59"/>
+    <g font-size="9.5" fill="#fff" text-anchor="middle" id="termLbl">
+      <text x="70" y="290">V+</text><text x="100" y="290">3.3V</text><text x="130" y="290">GND</text><text x="160" y="290">A</text><text x="190" y="290">B</text><text x="220" y="290">TX</text>
+      <text x="250" y="290">RX</text><text x="280" y="290">TXI</text><text x="310" y="290">GND</text><text x="340" y="290">ANA</text><text x="370" y="290">ALM</text><text x="400" y="290">GND</text></g>
+    <g fill="#c9d3dd" stroke="#555"><circle cx="70" cy="314" r="7"/><circle cx="100" cy="314" r="7"/><circle cx="130" cy="314" r="7"/><circle cx="160" cy="314" r="7"/><circle cx="190" cy="314" r="7"/><circle cx="220" cy="314" r="7"/><circle cx="250" cy="314" r="7"/><circle cx="280" cy="314" r="7"/><circle cx="310" cy="314" r="7"/><circle cx="340" cy="314" r="7"/><circle cx="370" cy="314" r="7"/><circle cx="400" cy="314" r="7"/></g>
+    <!-- NodeMCU (drawn USB-up) -->
+    <rect x="560" y="50" width="160" height="360" rx="8" fill="#10233a" stroke="#3a6ea5" stroke-width="2"/>
+    <rect x="620" y="32" width="40" height="22" rx="3" fill="#aab" stroke="#777"/><text x="640" y="47" font-size="9" text-anchor="middle" fill="#223">USB</text>
+    <rect x="600" y="300" width="80" height="90" rx="3" fill="#1b2b40" stroke="#4a6a8f"/><text x="640" y="345" font-size="10" fill="#9fc0e6" text-anchor="middle">ESP-12</text><text x="640" y="358" font-size="8" fill="#6f8db3" text-anchor="middle">(antenna end)</text>
+    <text x="640" y="110" font-size="11" fill="#cfe3ff" text-anchor="middle" font-weight="700">NodeMCU</text><text x="640" y="124" font-size="9" fill="#7d8ea8" text-anchor="middle">CH9102 · ESP8266</text>
+    <g font-size="9" fill="#9fb3c8" id="lh">
+      <text x="580" y="83">3V3</text><text x="580" y="105">GND</text><text x="580" y="127">TX</text><text x="580" y="149">RX</text><text x="580" y="171">D8</text>
+      <text x="580" y="193" fill="#ffd27a">D7</text><text x="580" y="215" fill="#ffd27a">D6</text><text x="580" y="237" fill="#ffd27a">D5</text><text x="580" y="259" fill="#ffd27a">GND</text><text x="580" y="281">3V3</text></g>
+    <g font-size="9" fill="#9fb3c8" text-anchor="end"><text x="700" y="83" fill="#ffd27a">Vin</text><text x="700" y="105">GND</text><text x="700" y="127">RST</text><text x="700" y="149">EN</text><text x="700" y="171">3V3</text></g>
+    <g fill="#d4af37"><circle cx="570" cy="80" r="4"/><circle cx="570" cy="102" r="4"/><circle cx="570" cy="124" r="4"/><circle cx="570" cy="146" r="4"/><circle cx="570" cy="168" r="4"/><circle cx="570" cy="190" r="4"/><circle cx="570" cy="212" r="4"/><circle cx="570" cy="234" r="4"/><circle cx="570" cy="256" r="4"/><circle cx="570" cy="278" r="4"/>
+      <circle cx="710" cy="80" r="4"/><circle cx="710" cy="102" r="4"/><circle cx="710" cy="124" r="4"/><circle cx="710" cy="146" r="4"/><circle cx="710" cy="168" r="4"/></g>
+    <!-- wires -->
+    <g fill="none" stroke-width="3" stroke-linejoin="round">
+      <path d="M70 321V375H20V18H760V80H714" stroke="#ff4d5e"/>
+      <path d="M130 321V420H535V256H574" stroke="#9aa7b6"/>
+      <path d="M220 321V408H520V234H574" stroke="#ffd23f"/>
+      <path d="M250 321V396H505V212H574" stroke="#36e39a"/>
+      <path d="M370 321V384H490V190H574" stroke="#ff9d3b" stroke-dasharray="7 5"/>
+    </g>
+    <text x="300" y="13" fill="#ff4d5e" font-size="10" font-weight="700">V+ ← NodeMCU Vin</text>
+    <g font-size="11" font-weight="600" transform="translate(30 462)">
+      <rect x="-10" y="-16" width="750" height="56" rx="8" fill="var(--bg2)" stroke="var(--line)"/>
+      <path d="M0 0h26" stroke="#ff4d5e" stroke-width="3"/><text x="34" y="4" fill="#ffb3bb">V+ ← Vin (5 V; WR-01 accepts 3.8–24 V)</text>
+      <path d="M380 0h26" stroke="#9aa7b6" stroke-width="3"/><text x="414" y="4" fill="#c9d3dd">GND ↔ GND (common ground)</text>
+      <path d="M0 24h26" stroke="#ffd23f" stroke-width="3"/><text x="34" y="28" fill="#ffe58a">TX → D5 / GPIO14 (ESP receives)</text>
+      <path d="M250 24h26" stroke="#36e39a" stroke-width="3"/><text x="284" y="28" fill="#9ff0c9">RX ← D6 / GPIO12</text>
+      <path d="M470 24h26" stroke="#ff9d3b" stroke-width="3" stroke-dasharray="6 4"/><text x="504" y="28" fill="#ffc78f">ALM → D7 (optional)</text>
+    </g>
+  </svg>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="hd"><h3>Connection table</h3></div>
+      <div class="tbl"><table><thead><tr><th>WR-01 terminal</th><th>NodeMCU pin</th><th>Why</th></tr></thead><tbody>
+        <tr><td class="mono">V+</td><td class="mono">Vin (5 V)</td><td>WR-01 accepts 3.8–24 V, 8 mA typ. (manual p.2). Vin carries USB 5 V.</td></tr>
+        <tr><td class="mono">GND</td><td class="mono">GND</td><td>Common ground (all WR-01 GNDs are joined).</td></tr>
+        <tr><td class="mono">TX</td><td class="mono">D5 / GPIO14</td><td>3.3 V TTL data out, default 115200 8N1 → SoftwareSerial RX.</td></tr>
+        <tr><td class="mono">RX</td><td class="mono">D6 / GPIO12</td><td>Config commands from ESP. 3.3 V only – <b>not 5 V tolerant</b>.</td></tr>
+        <tr><td class="mono">ALM</td><td class="mono">D7 / GPIO13</td><td>Optional. Open-drain alarm, ESP internal pull-up.</td></tr>
+        <tr><td class="mono">3.3V</td><td class="muted">not connected</td><td>Is the WR-01 regulator output when powered from V+.</td></tr>
+        <tr><td class="mono">TXI</td><td class="muted">not connected</td><td>Inverted 0–V+ (RS-232 style) – would exceed 3.3 V.</td></tr>
+        <tr><td class="mono">A / B</td><td class="muted">not connected</td><td>RS-485, only for long cables (needs a MAX3485 module).</td></tr>
+        <tr><td class="mono">ANA</td><td class="muted">optional A0</td><td>0–3.3 V analog out, 1 mA max. Not used by this firmware.</td></tr>
+      </tbody></table></div></div>
+    <div class="card"><div class="hd"><h3>Notes</h3></div>
+      <ul class="small" style="margin:0;padding-left:18px">
+        <li>Keep the WR-01 ↔ ESP TTL cable short (manual: "not exceeding several feet / a few meters"). For a long run to the mast use the RS-485 A/B pair + a 3.3 V MAX3485 module and set the firmware to Modbus.</li>
+        <li>Leave the TERM jumper as supplied – it only affects the RS-485 port.</li>
+        <li>RST pads: short for 2 s while powered to reset the WR-01 to defaults (115200 baud TTL).</li>
+        <li>The vane's moulded <b>N</b> mark should face true north. If it can't, set the offset in Settings (or WR-01 register 101).</li>
+        <li>USB serial (TX/RX pins) stays free for flashing and the 115200 debug log.</li>
+        <li>Field power: 12 V battery → WR-01 V+ directly is allowed (≤24 V); feed the NodeMCU 5 V from a buck converter into Vin.</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- ======================= GSM ======================= -->
+<section class="page" id="pg-gsm">
+  <div class="ph"><div><h2>GSM / 4G setup</h2><p>Optional LTE modem so the station can push data online and fetch the forecast without Wi-Fi.</p></div></div>
+  <div class="note">South Africa is switching off 2G/3G – buy an <b>LTE (4G) Cat-1</b> modem, not a SIM800/SIM900 2G board.</div>
+  <div class="grid g2">
+    <div class="card"><div class="hd"><h3>Recommended module</h3><span class="tag gr">A7670E Cat-1</span></div>
+      <p><b>SIMCom A7670E</b> LTE Cat-1 (bands B1/B3/B5/B7/B8/B20 + GSM 900/1800 fallback). Band 3 (1800 MHz) is widely used in SA. TinyGSM supports it including TLS/HTTPS in the modem.</p>
+      <div class="tbl"><table><thead><tr><th>Board</th><th>Supplier (SA)</th><th>Price*</th></tr></thead><tbody>
+        <tr><td>Waveshare A7670E Cat-1 HAT (3.3/5 V logic jumper)</td><td><a class="inet" href="https://www.robotics.org.za/W20049" target="_blank">Micro Robotics W20049</a></td><td class="mono">R757.85</td></tr>
+        <tr><td>A7670E LTE Dev Board (BK-7670, 5–10 V in, 470 µF)</td><td><a class="inet" href="https://make.net.za/product/3me2009/" target="_blank">Make Electronics</a></td><td class="mono">R398</td></tr>
+        <tr><td>A7670SA Cat-1 + GPS module</td><td><a class="inet" href="https://www.giga.co.za/ocart/index.php?product_id=979&route=product%2Fproduct" target="_blank">Giga</a></td><td class="mono">R987.85</td></tr>
+        <tr><td>SIM7600E LTE Cat-1 HAT (alternative)</td><td><a class="inet" href="https://www.diyelectronics.co.za/store/317-gsm-gprs" target="_blank">DIYElectronics</a></td><td class="mono">R1 188</td></tr>
+        <tr><td>SIM7080G Cat-M/NB-IoT HAT (low power, check SA Cat-M coverage)</td><td><a class="inet" href="https://www.robotics.org.za/W17693" target="_blank">Micro Robotics W17693</a></td><td class="mono">R572.70</td></tr>
+      </tbody></table></div>
+      <p class="small muted">*Prices incl. VAT as listed Dec 2026; stock varies. Build the <code>nodemcu_gsm</code> firmware (default A7670 driver; SIM7600 via build flag – note TinyGSM has no TLS for SIM7600).</p></div>
+    <div class="card"><div class="hd"><h3>Power – the #1 cause of trouble</h3></div>
+      <ul class="small" style="margin:0;padding-left:18px">
+        <li>LTE modems draw <b>up to ~2 A peaks</b> during transmit bursts. The NodeMCU's USB/Vin and its 3.3 V regulator cannot supply this.</li>
+        <li>Use a dedicated <b>5 V 3 A buck converter</b> (e.g. from a 12 V battery/solar controller) for the modem; feed the NodeMCU Vin and WR-01 V+ from the same 5 V rail.</li>
+        <li>Put a <b>1000 µF low-ESR electrolytic</b> (≥10 V) right at the modem VIN/GND pins, short thick wires (≥0.5 mm²).</li>
+        <li>All grounds common. Fit the LTE antenna before powering up.</li>
+        <li>Logic: set the Waveshare jumper to <b>3.3 V</b>. Other breakouts: check that the UART is 3.3 V (A7670 core is 1.8 V – needs the board's level shifter).</li>
+      </ul></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="hd"><h3>Wiring diagram</h3></div>
+  <svg class="diagram" viewBox="0 0 860 400" font-family="ui-monospace,Menlo,Consolas,monospace">
+    <rect x="30" y="30" width="150" height="70" rx="8" fill="#1d2a1d" stroke="#5c8a3c"/><text x="105" y="60" fill="#cfe8b0" font-size="12" text-anchor="middle" font-weight="700">12 V battery</text><text x="105" y="78" fill="#8fae7a" font-size="10" text-anchor="middle">+ solar controller</text>
+    <rect x="260" y="30" width="150" height="70" rx="8" fill="#2a1d10" stroke="#c07a2c"/><text x="335" y="60" fill="#ffd9a8" font-size="12" text-anchor="middle" font-weight="700">Buck 5 V / 3 A</text><text x="335" y="78" fill="#c9a074" font-size="10" text-anchor="middle">e.g. LM2596 / MP1584</text>
+    <path d="M180 55H260" stroke="#ff4d5e" stroke-width="3"/><path d="M180 80H260" stroke="#9aa7b6" stroke-width="3"/>
+    <rect x="70" y="170" width="190" height="200" rx="8" fill="#10233a" stroke="#3a6ea5" stroke-width="2"/><text x="165" y="195" fill="#cfe3ff" font-size="12" text-anchor="middle" font-weight="700">NodeMCU ESP8266</text>
+    <g font-size="11" fill="#ffd27a"><text x="200" y="230">Vin</text><text x="200" y="260">GND</text><text x="200" y="290">D1</text><text x="200" y="320">D2</text><text x="200" y="350">D0</text></g>
+    <g fill="#d4af37"><circle cx="250" cy="226" r="4"/><circle cx="250" cy="256" r="4"/><circle cx="250" cy="286" r="4"/><circle cx="250" cy="316" r="4"/><circle cx="250" cy="346" r="4"/></g>
+    <text x="90" y="240" fill="#7d8ea8" font-size="10">D5/D6 → WR-01</text><text x="90" y="254" fill="#7d8ea8" font-size="10">(see Wiring)</text>
+    <rect x="560" y="170" width="200" height="200" rx="8" fill="#1a1f2a" stroke="#6b7da0" stroke-width="2"/><text x="660" y="195" fill="#dfe8ff" font-size="12" text-anchor="middle" font-weight="700">A7670E LTE board</text>
+    <g font-size="11" fill="#ffd27a"><text x="575" y="230">VIN 5V</text><text x="575" y="260">GND</text><text x="575" y="290">TXD</text><text x="575" y="320">RXD</text><text x="575" y="350">PWRKEY</text></g>
+    <g fill="#d4af37"><circle cx="566" cy="226" r="4"/><circle cx="566" cy="256" r="4"/><circle cx="566" cy="286" r="4"/><circle cx="566" cy="316" r="4"/><circle cx="566" cy="346" r="4"/></g>
+    <rect x="690" y="215" width="54" height="36" rx="3" fill="#333" stroke="#888"/><text x="717" y="237" font-size="9" fill="#ddd" text-anchor="middle">nanoSIM</text>
+    <path d="M740 170V120M728 120h24M732 130h16" stroke="#9fb3c8" stroke-width="2.5" fill="none"/><text x="760" y="125" font-size="10" fill="#9fb3c8">LTE antenna</text>
+    <g fill="none" stroke-width="3">
+      <path d="M410 55H470V226" stroke="#ff4d5e"/><path d="M254 226H562" stroke="#ff4d5e"/>
+      <path d="M410 80H450V256" stroke="#9aa7b6"/><path d="M254 256H562" stroke="#9aa7b6"/>
+      <path d="M562 286H254" stroke="#ffd23f"/><path d="M254 316H562" stroke="#36e39a"/><path d="M254 346H562" stroke="#c08bff" stroke-dasharray="7 5"/>
+    </g>
+    <text x="270" y="219" fill="#ff8b97" font-size="10">5 V rail → Vin</text><text x="270" y="250" fill="#b5c0cc" font-size="10">GND (common)</text>
+    <g transform="translate(515 226)"><path d="M0 0V11M-10 11H10M-10 17H10M0 17V30" stroke="#e6e6e6" stroke-width="2" fill="none"/><text x="-4" y="-6" fill="#e6e6e6" font-size="10" text-anchor="middle">1000µF</text></g>
+    <g font-size="10" font-weight="700"><text x="300" y="281" fill="#ffd23f">modem TXD → D1 (GPIO5)</text><text x="300" y="311" fill="#36e39a">D2 (GPIO4) → modem RXD</text><text x="300" y="341" fill="#c08bff">D0 (GPIO16) → PWRKEY (optional)</text></g>
+  </svg>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="hd"><h3>APN settings</h3></div>
+      <div class="tbl"><table><thead><tr><th>Network</th><th>APN</th><th>User / pass</th></tr></thead><tbody>
+        <tr><td>Vodacom</td><td class="mono">internet</td><td class="muted">blank (Vodacom also lists user "guest")</td></tr>
+        <tr><td>MTN</td><td class="mono">internet</td><td class="muted">blank (some guides: "guest")</td></tr>
+        <tr><td>Cell C</td><td class="mono">internet</td><td class="muted">blank</td></tr>
+        <tr><td>Telkom</td><td class="mono">internet</td><td class="muted">blank (some guides: guest/guest)</td></tr>
+      </tbody></table></div>
+      <p class="small muted">Sources: vodacom.co.za help, cellc.co.za device setup, hello-apn.com. Use a data-only SIM with a small monthly bundle; disable the SIM PIN or enter it in Settings. A station uploading every 5 min uses roughly 10–30 MB/month.</p></div>
+    <div class="card"><div class="hd"><h3>Set-up steps</h3></div>
+      <ol class="steps small">
+        <li>Insert the SIM (test it in a phone first: data works, PIN disabled).</li>
+        <li>Wire as above, fit antenna and the 1000 µF capacitor, power from the 5 V / 3 A buck.</li>
+        <li>Flash the <code>nodemcu_gsm</code> build (see <code>docs/FLASHING-WINDOWS.md</code>).</li>
+        <li>Settings → GSM: enable, choose your network APN, Save, then Reboot.</li>
+        <li>The status bar on Live shows <span class="tag">GSM reg</span> then <span class="tag gr">GSM data</span> with signal (CSQ 10–31 is usable).</li>
+        <li>Settings → Internet: paste an upload URL (e.g. Weather Underground / Windy / your own server) to see the data from anywhere.</li>
+      </ol></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="hd"><h3>Viewing remotely over GSM</h3></div>
+    <p class="small">SA mobile networks put SIMs behind carrier-grade NAT, so you <b>cannot</b> browse <i>into</i> the station from the internet. Instead the station <b>pushes</b> its readings out:</p>
+    <ul class="small" style="padding-left:18px">
+      <li><b>Weather Underground PWS</b> (free): register a station, then use the WU template in Settings → upload URL. View on wunderground.com or the WU app.</li>
+      <li><b>Your own server / Home Assistant / Node-RED</b>: the URL template accepts placeholders like <code>{wind_kmh}</code>, <code>{gust_kmh}</code>, <code>{dir}</code>, <code>{rain_today_mm}</code>.</li>
+    </ul>
+    <p class="small muted">ESP8266 limits: only one hardware UART (used for USB), so the modem runs on SoftwareSerial at 38400 baud (set by AT+IPR). Modem connect steps can pause the web page for a few seconds. For heavy GSM use, an ESP32 board with a built-in A7670 (e.g. LILYGO T-A7670 or Micro Robotics "ESP32 with 4G LTE CAT1 – A7670E", R848.70) is the better long-term platform.</p>
+  </div>
+  <div class="card" id="fwCard" style="margin-top:14px"><div class="hd"><h3>Download firmware</h3><span class="tag" id="fwTag">v–</span></div>
+    <p class="small">To add the LTE modem, flash the <b>GSM build</b> over the air from this phone — no PC needed. The Wi-Fi-only image is not stored here (14 days of history already uses ~600 KB of the 2 MB filesystem; one 560 KB image is all that fits safely).</p>
+    <div id="fwList" class="tbl" style="margin:10px 0"></div>
+    <div class="note info small">
+      <b>Easiest — OTA from this phone:</b> download <code>firmware-gsm.bin</code> below, then open <a href="/update">/update</a> (user <code>admin</code>, your admin password). Choose the firmware (not filesystem) box, pick the file, and upload. The station reboots into the GSM build; dashboard data is kept.
+    </div>
+    <p class="small muted">From a PC with esptool — firmware only. Do <b>not</b> also flash littlefs.bin at 0x200000: that wipes 14 days of history. The dashboard is inside the firmware from 1.2.0:</p>
+    <pre id="fwCmd">python -m esptool --chip esp8266 --port COM5 --baud 460800 write_flash 0x0 firmware-gsm.bin</pre>
+  </div>
+</section>
+
+<!-- ======================= PHONE ======================= -->
+<section class="page" id="pg-phone">
+  <div class="ph"><div><h2>Help · using your phone</h2><p>No app needed. The station is its own Wi-Fi hotspot – it has no internet; your phone's mobile data brings the forecast.</p></div></div>
+  <div class="grid g2">
+    <div class="card"><div class="hd"><h3>1 · Connect</h3></div>
+      <ol class="steps">
+        <li>Leave <b>mobile data ON</b>. Open Wi-Fi settings and join <b id="phSsid">Sedgefield-Wind</b> (default password <code>changeme123</code>, change it in Settings).</li>
+        <li>A sign-in window pops up with this dashboard. If not, open the browser at <b>http://192.168.4.1</b> (or <b>http://weather.local</b>).</li>
+        <li>Your phone's clock sets the station clock automatically.</li>
+        <li>Add to home screen (browser menu → <i>Add to Home screen</i>) for one-tap access. Up to 4 phones at once.</li>
+      </ol></div>
+    <div class="card"><div class="hd"><h3>2 · Android – keep the "no internet" Wi-Fi</h3></div>
+      <ol class="steps">
+        <li>When Android says <i>"Sedgefield-Wind has no internet access – stay connected?"</i>, tick <b>Don't ask again</b> and tap <b>Yes / Stay connected</b>.</li>
+        <li>Keep <b>Mobile data</b> on. Android then sends internet traffic over mobile data and talks to the station over Wi-Fi – both at once.</li>
+        <li>If it keeps dropping: Settings → Network → Wi-Fi → (gear) Sedgefield-Wind → turn off <i>Auto-switch to mobile data / Switch to mobile data</i> for this network, or under Developer options leave <i>Mobile data always active</i> ON.</li>
+        <li>Samsung: Settings → Connections → Wi-Fi → ⋮ → Intelligent Wi-Fi → turn off <i>Switch to mobile data</i>.</li>
+      </ol></div>
+    <div class="card"><div class="hd"><h3>3 · iPhone – Wi-Fi Assist on, stay on the network</h3></div>
+      <ol class="steps">
+        <li>Settings → Mobile/Cellular → scroll to the bottom → turn <b>Wi-Fi Assist ON</b> (and keep Mobile Data on).</li>
+        <li>When the sign-in sheet opens, use the dashboard there, or tap <b>Cancel → Use Without Internet</b>. Do <u>not</u> choose "Use Other Network".</li>
+        <li>Settings → Wi-Fi → (i) next to Sedgefield-Wind: <b>Auto-Join ON</b>; <i>Low Data Mode</i> off. The network shows "No Internet Connection" – that is expected.</li>
+        <li>Open Safari at <b>http://192.168.4.1</b> for full features (downloads). The forecast still loads over mobile data.</li>
+      </ol></div>
+    <div class="card"><div class="hd"><h3>Forecast &amp; troubleshooting</h3></div>
+      <ul class="small" style="padding-left:18px;margin:0">
+        <li><b>Local weather</b> and the <b>Forecast vs measured</b> panel load the Open-Meteo forecast <i>in your phone's browser</i> over mobile data, with a short timeout. Status shows <b>"via phone data"</b> when it works.</li>
+        <li>The last forecast is kept on your phone and uploaded to the station, so pilots without signal still see it (marked with its age).</li>
+        <li>No forecast? Mobile data off, no signal on the hill, or the phone is routing everything over the station Wi-Fi (Android "stay connected" + "Mobile data always active" off). Live wind/rain data is never affected.</li>
+        <li>Phones without a SIM: in Settings → Wi-Fi turn on <i>Tell phones the hotspot is online</i> – they then stop nagging, but can't fetch a forecast over this Wi-Fi.</li>
+        <li>Range ~30–80 m line of sight. Mount the ESP high, in a plastic (not metal) box. From home: Settings → Wi-Fi client, or the GSM option.</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- ======================= SETTINGS ======================= -->
+<section class="page" id="pg-settings">
+  <div class="ph"><div><h2>Settings</h2><p>Press Save when you are done — you will be asked for the admin password if you are not already signed in (default <code>changeme123</code>, change it below).</p></div>
+    <div class="row"><button class="pri" id="saveCfg">Save</button><button id="rebootBtn">Reboot</button></div></div>
+  <div class="grid">
+    <div class="card"><div class="hd"><h3>Site</h3></div><div class="form">
+      <label>Site name<input data-k="siteName"></label><label>Latitude<input data-k="lat" type="number" inputmode="decimal" lang="en" step="0.00001"></label><label>Longitude<input data-k="lon" type="number" inputmode="decimal" lang="en" step="0.00001"></label>
+      <label>Elevation m<input data-k="elevation" type="number" inputmode="decimal" lang="en"></label><label>Launch faces (° true)<input data-k="launchHeading" type="number" inputmode="decimal" lang="en" min="0" max="359"></label><label>UTC offset (min)<input data-k="tzOffsetMin" type="number" inputmode="decimal" lang="en"></label></div></div>
+    <div class="card"><div class="hd"><h3>Orientation · true north</h3></div>
+      <div class="form"><label>Vane "N" mark points to (° true)<input data-k="vaneOffset" type="number" inputmode="decimal" lang="en" step="0.1"></label><label>Magnetic declination (°, W negative)<input data-k="declination" type="number" inputmode="decimal" lang="en" step="0.1"></label></div>
+      <div class="note info small">If the vane's <b>N</b> mark can't face true north, measure where it points. <b>Phone compass</b> reading (magnetic): <input id="magIn" type="number" inputmode="decimal" lang="en" style="width:80px"> → true = <b id="magOut">–</b>° <button id="magUse" class="ghost">use</button><br>
+      Or <b>calibrate from a known wind</b>: the current raw vane reading is <b id="rawDir">–</b>°; actual wind from (° true, e.g. from the windsock/flag + compass): <input id="obsDir" type="number" inputmode="decimal" lang="en" style="width:80px"> <button id="obsUse" class="ghost">use</button></div></div>
+    <div class="card" id="themeCard"><div class="hd"><h3>Theme colour</h3></div>
+      <p class="small muted" style="margin:0 0 10px">Accent used for buttons, charts, the compass needle and highlights. Saved on this phone, and on the station when you press Save.</p>
+      <div class="swatches" id="swatches"></div>
+    </div>
+    <div class="card" id="flyCard"><div class="hd"><h3>Units &amp; flyability limits</h3></div><div class="form">
+      <label>Flyability average<select data-k="flyAvgMin"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></label>
+      <label>History log interval<select data-k="logIntervalMin"><option value="1">every 1 min (14 days)</option><option value="5">every 5 min (70 days)</option><option value="10">every 10 min (140 days)</option></select></label>
+      <label>Default units<select data-k="units"><option value="kmh">km/h</option><option value="kts">knots</option><option value="ms">m/s</option><option value="mph">mph</option></select></label>
+      <label>Min wind (km/h)<input data-k="flyMin" type="number" inputmode="decimal" lang="en" step="0.5"></label><label>Max wind (km/h)<input data-k="flyMax" type="number" inputmode="decimal" lang="en" step="0.5"></label>
+      <label>Max gust (km/h)<input data-k="flyGustMax" type="number" inputmode="decimal" lang="en" step="0.5"></label><label>Max gust spread (km/h)<input data-k="flyGustSpread" type="number" inputmode="decimal" lang="en" step="0.5"></label>
+      <label>Window from (° true)<input data-k="dirMin" type="number" inputmode="decimal" lang="en"></label><label>Window to (° true)<input data-k="dirMax" type="number" inputmode="decimal" lang="en"></label></div></div>
+    <div class="card" id="wifiCard"><div class="hd"><h3>Wi-Fi · hotspot &amp; phone internet</h3></div>
+      <div class="urlbar" id="wifiUrls"></div>
+      <h4 class="wifi-h">Which radios to run</h4>
+      <div class="mode-list" id="wifiModeList" role="radiogroup" aria-label="Wi-Fi mode">
+        <button type="button" role="radio" data-wifi-mode="both" aria-checked="true">Auto (phone hotspot first, own hotspot as backup)</button>
+        <button type="button" role="radio" data-wifi-mode="ap" aria-checked="false">Station hotspot only (AP)</button>
+        <button type="button" role="radio" data-wifi-mode="sta" aria-checked="false">Phone hotspot only (STA)</button>
+      </div>
+      <p class="small muted" id="wifiModeHint">The station's own hotspot and the phone hotspot are never on together. Auto / Phone-hotspot mode: the station joins your phone hotspot first and switches its own hotspot off ~3 s after it gets an IP. If the phone hotspot is lost for more than ~20 s, the own hotspot comes back (so you can always reach it) and the station keeps retrying in the background every ~45 s. Station-hotspot-only keeps just the own hotspot. Switching can drop this page — a confirm dialog shows the URL to use afterwards.<br><b id="wifiExcl"></b></p>
+      <h4 class="wifi-h">This station's hotspot</h4>
+      <div class="form">
+      <label>Hotspot name (SSID)<input data-k="apSsid" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label>New hotspot password (8–63)<input data-k="apPass" type="password" minlength="8" maxlength="63" placeholder="leave blank = unchanged" autocomplete="new-password"></label>
+      <label>Repeat new hotspot password<input id="apPass2" type="password" maxlength="63" placeholder="repeat" autocomplete="new-password"></label>
+      <label>Channel (1–13)<input data-k="apChannel" type="number" inputmode="decimal" lang="en" min="1" max="13"></label>
+      <label>mDNS name (name.local)<input data-k="hostname" maxlength="24" autocapitalize="none" spellcheck="false"></label>
+      <label class="chk"><input data-k="captive" type="checkbox">Captive-portal pop-up</label>
+      <label class="chk"><input data-k="probeOnline" type="checkbox">Tell phones the hotspot is online (stops "no internet" prompts, but blocks forecast over phone data)</label>
+      <label>New admin password<input data-k="adminPass" type="password" maxlength="63" placeholder="leave blank = unchanged" autocomplete="new-password"></label>
+      <label class="chk"><input id="showPw" type="checkbox">Show passwords</label></div>
+      <div class="note bad hide" id="wifiErr"></div>
+      <div class="row" style="margin-top:10px"><button class="pri" id="saveWifi">Save hotspot &amp; restart</button><span class="small muted">Settings live in EEPROM and survive reboots, power cuts, and a LittleFS rewrite.</span></div>
+      <h4 class="wifi-h">Join a phone hotspot or home Wi-Fi</h4>
+      <div class="note info small">The station's own hotspot and the phone hotspot are <b>never on together</b>: as soon as the station joins your phone hotspot, its own hotspot switches off (~3 s later) — this page will disconnect, so reopen it on the phone-hotspot address. If the phone hotspot is lost for ~20 s the own hotspot comes back and the station keeps retrying.</div>
+      <div id="staStatus" class="sta-status">No network saved.</div>
+      <div class="row wrap"><button type="button" id="wifiScanBtn">Scan for networks</button><span class="small muted">2.4 GHz only — 5 GHz hotspots will not appear.</span></div>
+      <div id="wifiScanList" class="scan-list" hidden></div>
+      <div id="wifiScanMsg" class="small muted"></div>
+      <div class="form sta-form">
+        <label>Network name (SSID)
+          <input id="staSsidIn" class="sta-input" maxlength="32" placeholder="type or pick from the scan" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text">
+        </label>
+        <label>Password
+          <div class="pw-wrap">
+            <input id="staPassIn" class="sta-input" type="password" maxlength="63" placeholder="empty = keep saved, or open network" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+            <button type="button" class="eye" id="staPassEye" aria-label="Show password">Show</button>
+          </div>
+        </label>
+      </div>
+      <div class="note bad hide" id="staErr"></div>
+      <div class="row sta-actions">
+        <button class="pri" type="button" id="staConnect">Connect</button>
+        <button type="button" id="staSaveOnly">Save only (connect when in range)</button>
+        <button type="button" id="staForget">Forget</button>
+      </div>
+      <p class="small muted">Use <b>Save only</b> to pre-configure a phone hotspot that is not in range yet (for example before you take the station to the site). The SSID and password are written to EEPROM and <b>survive reboots and power loss</b>. The station keeps retrying in the background with backoff and does not take down its own hotspot.</p>
+      <div class="note info small">Locked out? With the station powered and running, <b>hold the NodeMCU FLASH button for 6 seconds</b> (the blue LED blinks faster, then the board restarts). This restores hotspot <code>Sedgefield-Wind</code> / password <code>changeme123</code>, admin password <code>changeme123</code>, and forgets the home Wi-Fi. History and other settings are kept. Don't hold FLASH while plugging in – that starts flash mode.</div></div>
+    <div class="card" id="calCard"><div class="hd"><h3>Calibrate</h3></div><div class="form">
+      <label>Wind speed factor (×)<input data-k="speedFactor" type="number" inputmode="decimal" lang="en" step="0.01" min="0.2" max="5"></label>
+      <label>Rain per bucket tip (mm)<input data-k="rainPerTip" type="number" inputmode="decimal" lang="en" step="0.0001" min="0.01" max="5"></label>
+      <label>Direction offset: vane N points to (° true)<input data-k="vaneOffset" type="number" inputmode="decimal" lang="en" step="0.1" id="vaneOffset2"></label></div>
+      <p class="small muted">Applied by the ESP to all WR-01 readings from now on (stored history is not rewritten). Defaults: factor 1.00, 0.2794 mm/tip (WR-01 manual p.2). To calibrate rain: pour a known volume slowly into the gauge; factor = measured ÷ expected. Wind: compare with a trusted handheld anemometer in steady wind. Alternatively write the WR-01's own registers in the console: <code>!enable</code> then <code>!100=667</code> (m/s×1000 per Hz), <code>!102=2794</code> (µm per tip), <code>!101=deg</code> (vane offset), then <code>!save</code> – don't apply the same correction twice.</p></div>
+    <div class="card" id="alertCard"><div class="hd"><h3>Alerts &amp; limits</h3></div><div class="form">
+      <label class="chk"><input data-k="alertOn" type="checkbox">Show alert banner</label>
+      <label>Wind alert above (km/h)<input data-k="alertWind" type="number" inputmode="decimal" lang="en" step="0.5"></label>
+      <label>Gust alert above (km/h)<input data-k="alertGust" type="number" inputmode="decimal" lang="en" step="0.5"></label>
+      <label>Rain alert above (mm/h)<input data-k="alertRain" type="number" inputmode="decimal" lang="en" step="0.1"></label></div>
+      <p class="small muted">A red banner appears at the top of every page on every connected phone when the flyability-window average, max gust or rain rate exceeds these values, or the sensor stops reporting. Flyability limits are in "Units &amp; flyability limits" above.</p></div>
+    <div class="card" id="notifyCard"><div class="hd"><h3>Notifications</h3><span class="tag" id="nState">off</span></div>
+      <div class="form">
+        <label class="chk"><input data-k="nOn" type="checkbox">Send push notifications</label>
+        <label>ntfy topic<input data-k="ntfyTopic" placeholder="e.g. my-wind-station-topic" autocapitalize="off" spellcheck="false"></label>
+        <label>ntfy server<input data-k="ntfyUrl" placeholder="https://ntfy.sh" autocapitalize="off" spellcheck="false"></label>
+        <label>Telegram bot token (optional)<input data-k="tgToken" type="password" id="tgToken" placeholder="unchanged" autocomplete="off"></label>
+        <label>Telegram chat id<input data-k="tgChat" inputmode="numeric" placeholder="e.g. 123456789"></label>
+        <label>Repeat gust / wind alerts after (min)<input data-k="nCoolMin" type="number" inputmode="numeric" lang="en" min="10" max="1440" step="5"></label>
+      </div>
+      <p class="small muted">Install the free <b>ntfy</b> app and subscribe to the same topic. Anyone who knows the topic can read it, so pick something hard to guess. Needs the station online (home Wi-Fi or GSM). Telegram: create a bot with @BotFather, send it a message, then put its token and your chat id here.</p>
+      <div class="ntrig">
+        <div class="ntrig-hd"><label class="chk"><input data-k="nAdmin" type="checkbox">Admin sign-in</label></div>
+        <p class="small muted">Successful sign-ins, every wrong password, and the 30-minute lockout after 5 wrong passwords.</p>
+      </div>
+      <div class="ntrig">
+        <div class="ntrig-hd"><label class="chk"><input data-k="nGust" type="checkbox">Gust above</label></div>
+        <div class="form"><label>Gust over (km/h)<input data-k="nGustKmh" type="number" inputmode="decimal" lang="en" min="5" max="200" step="1"></label></div>
+      </div>
+      <div class="ntrig">
+        <div class="ntrig-hd"><label class="chk"><input data-k="nFly" type="checkbox">Flyability verdict at set times</label></div>
+        <div class="form"><label>Times (HH:MM, comma separated)<input data-k="nFlyTimes" id="nFlyTimes" placeholder="07:00, 12:30" inputmode="text" autocapitalize="off"></label></div>
+        <p class="small muted">Sends GO / MARGINAL / NO-GO with the window average, gust and direction. Needs the station clock (NTP, GSM or a phone sync), local time = the time zone in Site.</p>
+      </div>
+      <div class="ntrig">
+        <div class="ntrig-hd"><label class="chk"><input data-k="nWind" type="checkbox">Steady wind in range</label></div>
+        <div class="form">
+          <label>Average from (km/h)<input data-k="nWindMin" type="number" inputmode="decimal" lang="en" min="0" step="0.5"></label>
+          <label>Average to (km/h)<input data-k="nWindMax" type="number" inputmode="decimal" lang="en" min="0" step="0.5"></label>
+          <label>Direction from (°)<input data-k="nDirFrom" type="number" inputmode="numeric" lang="en" min="0" max="359"></label>
+          <label>Direction to (°)<input data-k="nDirTo" type="number" inputmode="numeric" lang="en" min="0" max="359"></label>
+          <label>Sustained for (min)<select data-k="nWindWin"><option>10</option><option>12</option><option>15</option><option>18</option><option>20</option></select></label>
+          <label>Max speed std-dev (km/h)<input data-k="nWindSd" type="number" inputmode="decimal" lang="en" min="0.5" step="0.5"></label>
+          <label>Max gust − lull spread (km/h)<input data-k="nWindSpread" type="number" inputmode="decimal" lang="en" min="1" step="1"></label>
+        </div>
+        <p class="small muted" id="nWindHelp">Fires once when the average over the whole window is inside the range, the mean direction is inside the sector (clockwise from → to, e.g. 330 → 30 crosses north) and the wind is constant: the 1-minute averages vary less than the std-dev and gust − lull stays under the spread. Then waits the repeat time.</p>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="nTest">Send test notification</button><span class="small muted" id="nTestOut">Save first, then test.</span></div>
+    </div>
+    <div class="card"><div class="hd"><h3>WR-01 link</h3></div><div class="form">
+      <label>Protocol<select data-k="wrMode"><option value="auto">Auto: JSON / CSV text</option><option value="modbus">Modbus RTU (poll)</option></select></label>
+      <label>Baud<select data-k="wrBaud"><option>115200</option><option>57600</option><option>38400</option><option>19200</option><option>9600</option><option>4800</option></select></label>
+      <label class="chk"><input data-k="wrAutoBaud" type="checkbox">Auto-detect baud</label><label>Modbus address<input data-k="mbAddr" type="number" inputmode="decimal" lang="en" min="1" max="247"></label></div>
+      <h3 style="margin:14px 0 8px">WR-01 console</h3>
+      <div class="row"><button class="wrp" data-c='["?1","?2","?12","?19","?20"]'>Read info</button><button class="wrp" data-c='["!20=32","!19=1","!1000=1000"]'>Set JSON 1/s + save</button>
+      <button class="wrp" data-c='["!20=1","!19=1","!1000=1000"]'>Set CSV instant + save</button><button class="wrp" data-c='["!1000=1"]'>Reset rain count</button></div>
+      <div class="row" style="margin-top:8px"><input id="wrCmd" placeholder="e.g. ?20 or !101=90" style="flex:1"><button id="wrSend">Send</button></div>
+      <pre id="wrOut">Commands per WR-01 manual p.5: !reg=value, ?reg, !enable, !save, !reset. JSON output: !20=32 (needs !1000=1000 to save).</pre></div>
+    <div class="card"><div class="hd"><h3>Internet services</h3></div><div class="form">
+      <label class="chk"><input data-k="wxEnabled" type="checkbox">Fetch Open-Meteo forecast when online</label><label>Every (min)<input data-k="wxIntervalMin" type="number" inputmode="decimal" lang="en"></label>
+      <label class="chk"><input data-k="upEnabled" type="checkbox">Upload readings</label><label>Every (s)<input data-k="upIntervalSec" type="number" inputmode="decimal" lang="en"></label></div>
+      <label class="small muted" style="display:block;margin-top:10px">Upload URL template<input data-k="upUrl" style="width:100%;margin-top:4px" placeholder="https://example.com/wx?w={wind_kmh}&g={gust_kmh}&d={dir}"></label>
+      <div class="row small" style="margin-top:6px"><button class="ghost" id="wuPreset">Weather Underground template</button><span class="muted">Placeholders: {wind_kmh} {gust_kmh} {wind_kts} {gust_kts} {wind_ms} {gust_ms} {wind_mph} {gust_mph} {dir} {rain_1h_mm} {rain_today_mm} {rain_1h_in} {rain_today_in} {epoch}</span></div></div>
+    <div class="card" id="gsmCard"><div class="hd"><h3>GSM modem</h3><span class="tag am">reboot</span></div><div class="form">
+      <label class="chk"><input data-k="gsmEnabled" type="checkbox">Enable modem</label>
+      <label>Network preset<select id="apnPreset"><option value="">choose…</option><option>Vodacom</option><option>MTN</option><option>Cell C</option><option>Telkom</option></select></label>
+      <label>APN<input data-k="apn"></label><label>APN user<input data-k="apnUser"></label><label>APN password<input data-k="apnPass" type="password" placeholder="unchanged"></label><label>SIM PIN<input data-k="simPin" type="password" placeholder="unchanged"></label>
+      <label>Modem baud (SoftwareSerial)<select data-k="gsmBaud"><option>38400</option><option>19200</option><option>57600</option><option>9600</option></select></label></div>
+      <p class="small muted" id="gsmBuildNote"></p></div>
+    <div class="card"><div class="hd"><h3>Firmware &amp; storage</h3></div><p class="small" id="fwInfo">–</p>
+      <p class="small">Update firmware over Wi-Fi in <a href="#tools/otaCard">Maintenance → Firmware update</a>.</p></div>
+  </div>
+</section>
+<!-- ======================= DOWNLOAD ======================= -->
+<section class="page" id="pg-download">
+  <div class="ph"><div><h2>Download data</h2><p>Export stored history to view off site (Excel, the offline viewer, Python…).</p></div></div>
+  <div class="grid g2">
+    <div class="card"><div class="hd"><h3>Date range</h3></div>
+      <div class="row" style="margin-bottom:10px"><div class="seg" id="dlPreset"><button data-r="1">24 h</button><button data-r="7" class="on">7 d</button><button data-r="14">14 d</button><button data-r="30">30 d</button><button data-r="365">1 y</button><button data-r="all">All</button></div></div>
+      <div class="form"><label>From (local time)<input type="datetime-local" id="dlFrom"></label><label>To (local time)<input type="datetime-local" id="dlTo"></label>
+        <label>Resolution<select id="dlRes"><option value="auto">Auto (1-min ≤14 d, hourly beyond)</option><option value="min">1-minute (last 14 days only)</option><option value="hour">Hourly</option></select></label>
+        <label>Units (CSV)<select id="dlUnits"><option value="kmh">km/h</option><option value="kts">knots</option><option value="ms">m/s</option><option value="mph">mph</option></select></label></div>
+      <div class="row" style="margin-top:14px"><a id="dlCsv" download><button class="pri">⬇ CSV</button></a><a id="dlJson" download><button>⬇ JSON</button></a><span class="small muted" id="dlInfo"></span></div><div class="small muted" id="dlCap" style="margin-top:6px"></div></div>
+    <div class="card"><div class="hd"><h3>Offline viewer</h3></div>
+      <p class="small">A single HTML file that opens on any PC or phone without internet and shows the same charts (speed, direction, rain, wind rose, statistics) for a downloaded CSV or JSON file.</p>
+      <div class="row"><a href="/viewer.htm" download="wind-viewer.html"><button class="pri">⬇ Save offline viewer</button></a><a href="/viewer.htm" target="_blank"><button>Open viewer</button></a></div>
+      <ol class="steps small" style="margin-top:12px"><li>Download CSV or JSON here.</li><li>Save the offline viewer (once).</li><li>At home, open <code>wind-viewer.html</code> and drop the data file onto it.</li></ol></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="hd"><h3>Formats</h3></div>
+    <p class="small"><b>CSV</b>: <code>time_local, epoch_utc, wind_avg, gust, lull, dir_deg_true, dir_sd_deg, rain_mm</code> in the chosen units. <b>JSON</b>: <code>{"format":"sedgefield-wind-v1","step":60,"cols":["t","s","g","l","d","r","sd"],"rows":[[epoch,m/s,m/s,m/s,deg,mm,deg],…]}</code>. Direction −1 = no data.</p></div>
+</section>
+
+<!-- ======================= STATUS ======================= -->
+<section class="page" id="pg-status">
+  <div class="ph"><div><h2>System status</h2><p>Health of the station, sensor link and storage. Refreshes every 5 s.</p></div><button id="stRefresh">↻</button></div>
+  <div class="urlbar" id="statusUrls"></div>
+  <div class="grid g3" id="stCards"></div>
+  <div class="card" style="margin-top:14px"><div class="hd"><h3>WR-01 fault check</h3><button id="faultBtn">Query WR-01</button></div>
+    <pre id="faultOut">Reads holding registers 5/6 (fault bitmaps: 1 = wind vane failure, 2 = anemometer failure; WR-01 manual p.11) and 1/2 (device type 22354, firmware). You need to be signed in as admin.</pre></div>
+</section>
+
+<!-- ======================= MAINTENANCE ======================= -->
+<section class="page" id="pg-tools">
+  <div class="ph"><div><h2>Maintenance</h2><p>Time, firmware update, data reset and settings backup. You will be asked to sign in if the session has expired.</p></div></div>
+  <div class="grid g2">
+    <div class="card" id="timeCard"><div class="hd"><h3>Set time</h3></div>
+      <div class="kv"><div><small>Station clock</small><b id="tStation" style="font-size:16px">–</b></div><div><small>This phone</small><b id="tPhone" style="font-size:16px">–</b></div><div><small>Source</small><b id="tSrc" style="font-size:16px">–</b></div><div><small>Difference</small><b id="tDiff" style="font-size:16px">–</b></div></div>
+      <div class="row" style="margin-top:10px"><button class="pri" id="tSync">Sync from this phone</button></div>
+      <p class="small muted">Automatic: NTP when the station has Wi-Fi internet, network time over GSM, otherwise the first phone that opens the dashboard. Times shown in SAST (UTC+2).</p></div>
+    <div class="card" id="otaCard"><div class="hd"><h3>Firmware update (OTA)</h3><span class="tag" id="otaTag">–</span></div>
+      <p class="small" id="otaInfo">Running firmware – · free OTA space –</p>
+      <div class="form"><label>File<input type="file" id="otaFile" accept=".bin,application/octet-stream"></label><label>Type<select id="otaType"><option value="firmware">Firmware (firmware-wifi.bin / firmware-gsm.bin)</option><option value="filesystem">Filesystem (littlefs.bin) – erases history</option></select></label></div>
+      <div class="kv small" id="otaFileInfo" hidden></div>
+      <div class="row" style="margin-top:10px"><button class="pri" id="otaGo">Upload &amp; install</button><progress id="otaProg" max="100" value="0" style="flex:1"></progress><span class="small mono" id="otaPct">0%</span></div>
+      <p class="small" id="otaMsg"></p>
+      <div class="note small"><b>Use a firmware image.</b> It replaces the program only: <b>settings (EEPROM) and history (LittleFS) are kept</b>. The browser checks the size against the free OTA space and sends the file's MD5; the station verifies it before switching and then restarts (~30 s). <code>littlefs.bin</code> still <b>erases stored history</b> – export data first.</div>
+      <p class="small muted">From a PC: <code>curl -u admin:PASSWORD -F "firmware=@firmware-wifi.bin" "http://STATION-IP/update?md5=$(md5sum firmware-wifi.bin | cut -c1-32)"</code>, or PlatformIO / Arduino IDE network upload (ArduinoOTA, port 8266, admin password). 5 wrong passwords on any of these lock sign-in for 30 minutes.</p></div>
+    <div class="card" id="backupCard"><div class="hd"><h3>Backup / restore settings</h3></div>
+      <div class="row"><button id="bkDown">⬇ Download settings (JSON)</button><label class="small" style="display:flex;gap:8px;align-items:center">Restore:<input type="file" id="bkFile" accept=".json,application/json"></label></div>
+      <p class="small muted">The backup includes Wi-Fi and admin passwords – keep it private. Restoring restarts the station if network settings change.</p></div>
+    <div class="card" id="clearCard"><div class="hd"><h3>Clear / reset data</h3></div>
+      <div class="form"><label>What<select id="clrWhat"><option value="history">Wind &amp; rain history (minute + hourly)</option><option value="rain">Rain totals only (today / 7 d / 30 d)</option><option value="all">Everything (history, rain, cached forecast)</option></select></label>
+        <label class="chk"><input type="checkbox" id="clrWr">Also reset the WR-01 rain counter (!1000=1)</label><label>Type DELETE to confirm<input id="clrConfirm" placeholder="DELETE"></label></div>
+      <div class="row" style="margin-top:10px"><button id="clrGo" style="border-color:var(--rd);color:var(--rd)">Clear data</button></div>
+      <p class="small muted">Settings are kept. Download your data first.</p></div>
+  </div>
+</section>
+
+<!-- ======================= ABOUT ======================= -->
+<section class="page" id="pg-about">
+  <div class="ph"><div><h2>About</h2></div></div>
+  <div class="grid g2">
+    <div class="card"><div class="hd"><h3>Sedgefield Wind station</h3></div>
+      <p class="small">ESP8266 hotspot dashboard for an <b>Argent Data Systems WR-01</b> wind/rain interface with the 80422-type anemometer, wind vane and tipping-bucket rain gauge. Built for paragliding at Cloud 9 / Sedgeview, Sedgefield, Western Cape.</p>
+      <div class="kv" id="aboutKv"></div>
+      <p class="small muted">Everything runs on the station – no cloud, no app. Charts are hand-drawn on canvas/SVG so the page works fully offline. Forecast data: Open-Meteo (CC BY 4.0) when online.</p></div>
+    <div class="card"><div class="hd"><h3>Data &amp; accuracy</h3></div>
+      <ul class="small" style="padding-left:18px;margin:0"><li>Wind direction: WR-01 vane, 16 positions with dithering, "instant" = 5 s average; 360 = N, 0 = no vane (manual p.15).</li>
+      <li>Rain: 0.2794 mm per tip (0.011 in).</li><li>Stored: 1-min averages 14 days, hourly 2 years, on LittleFS.</li>
+      <li>Flyability and alerts are advisory only. The pilot in command decides.</li></ul>
+      <h3 style="margin:14px 0 6px">Adding menu items</h3><p class="small muted">Edit the <code>MENU</code> array at the top of <code>web/app.js</code>, rebuild firmware (<code>pio run</code>) and flash the firmware image only. A littlefs.bin rewrite is no longer needed for UI changes and would wipe history.</p></div>
+  </div>
+</section>
+</main></div>
+<nav class="tabbar" id="tabbar">
+  <a href="#live" data-p="live"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 5l3 8h-6z"/></svg>Live</a>
+  <a href="#history" data-p="history"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>History</a>
+  <a href="#forecast" data-p="forecast"><svg viewBox="0 0 24 24"><path d="M7 17a4 4 0 010-8 6 6 0 0111.5 2A3.5 3.5 0 0118 17z"/></svg>Weather</a>
+  <a href="#site" data-p="site" data-admin><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Site</a>
+  <a href="#settings" data-p="settings" data-admin><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Setup</a>
+</nav>
+<div class="toast" id="toast"></div>
+<div id="detailSheet" class="sheet" hidden>
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+    <div class="sheet-hd"><h3 id="sheetTitle">Details</h3><button type="button" class="sheet-close" id="sheetClose">Close</button></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+<div id="authModal" class="sheet auth-sheet" hidden>
+  <div class="sheet-backdrop" id="authBackdrop"></div>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="sheet-hd"><h3 id="authTitle">Admin sign in</h3><button type="button" class="sheet-close" id="authCancel">Cancel</button></div>
+    <p class="small muted" id="authWhy">Enter the admin password to continue.</p>
+    <label class="pw-wrap">Password
+      <span class="pw-row"><input type="password" id="authModalPw" autocomplete="current-password" enterkeyhint="go" autocapitalize="off" spellcheck="false"><button type="button" class="eye" id="authEye" aria-label="Show password">Show</button></span>
+    </label>
+    <p class="err hide" id="authModalErr">Wrong password.</p>
+    <p class="small muted" id="authLeft" hidden></p>
+    <div class="row" style="margin-top:14px"><button type="button" class="pri" id="authSubmit" style="flex:1">Sign in</button></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body></html>
